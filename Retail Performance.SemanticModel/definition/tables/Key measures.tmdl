@@ -1,0 +1,139 @@
+table 'Key measures'
+	lineageTag: 401d68da-f418-4189-b46b-e1952c4dbfa9
+
+	/// Sales minus returns, without postage and fees
+	measure 'Net revenue' = SUM ( Sales[Amount] )
+		lineageTag: d75813df-4db2-45ab-82b1-6beb3ed36951
+
+		formatStringDefinition = """" & FORMAT ( SELECTEDMEASURE (), "£#,0", "en-US" ) & """"
+
+	/// Sales before returns
+	measure 'Gross sales' = CALCULATE ( SUM ( Sales[Amount] ), Sales[Kind] = "Sale" )
+		lineageTag: a04f5769-b4ed-442d-8aa5-afd23ad7dfa0
+
+		formatStringDefinition = """" & FORMAT ( SELECTEDMEASURE (), "£#,0", "en-US" ) & """"
+
+	/// Value of the credit notes, as a positive number
+	measure 'Returned value' = - CALCULATE ( SUM ( Sales[Amount] ), Sales[Kind] = "Return" )
+		lineageTag: fda0628c-c14b-42e1-b9a3-4de3c672fbd0
+
+		formatStringDefinition = """" & FORMAT ( SELECTEDMEASURE (), "£#,0", "en-US" ) & """"
+
+	/// Returned value as a share of gross sales
+	measure 'Return rate' = DIVIDE ( [Returned value], [Gross sales] )
+		lineageTag: d7576e92-26b5-4446-a02d-1ceaa50e9058
+
+		formatStringDefinition = """" & FORMAT ( SELECTEDMEASURE (), "0.0%", "en-US" ) & """"
+
+	/// Sales invoices
+	measure Orders = CALCULATE ( DISTINCTCOUNT ( Sales[Invoice] ), Sales[Kind] = "Sale" )
+		lineageTag: cd123b7e-1f23-400f-8e33-ee001937f6e2
+
+		formatStringDefinition = """" & FORMAT ( SELECTEDMEASURE (), "#,0", "en-US" ) & """"
+
+	/// Gross sales per order
+	measure 'Average order value' = DIVIDE ( [Gross sales], [Orders] )
+		lineageTag: dc0e392b-455e-4e7e-8018-778c7d8e030d
+
+		formatStringDefinition = """" & FORMAT ( SELECTEDMEASURE (), "£#,0", "en-US" ) & """"
+
+	/// Identified customers who bought in the period
+	measure 'Active customers' = CALCULATE ( DISTINCTCOUNTNOBLANK ( Sales[Customer ID] ), Sales[Kind] = "Sale" )
+		lineageTag: 2a91d865-2de4-4c81-8400-a12b0cbe63fb
+
+		formatStringDefinition = """" & FORMAT ( SELECTEDMEASURE (), "#,0", "en-US" ) & """"
+
+	/// Net revenue of identified customers, per customer
+	measure 'Revenue per customer' = DIVIDE ( CALCULATE ( [Net revenue], NOT ISBLANK ( Sales[Customer ID] ) ), [Active customers] )
+		lineageTag: e7264ba4-f777-46f8-a3ce-6cfdd5aae3a0
+
+		formatStringDefinition = """" & FORMAT ( SELECTEDMEASURE (), "£#,0", "en-US" ) & """"
+
+	/// Same days of the previous year
+	measure 'Net revenue last year' = VAR LastDay = CALCULATE ( MAX ( Sales[Date] ), REMOVEFILTERS () ) VAR SameDays = FILTER ( VALUES ( Calendar[Date] ), Calendar[Date] <= LastDay ) RETURN CALCULATE ( [Net revenue], SAMEPERIODLASTYEAR ( SameDays ) )
+		lineageTag: a18d6ed3-4163-4465-9b29-cd1398c63721
+
+		formatStringDefinition = """" & FORMAT ( SELECTEDMEASURE (), "£#,0", "en-US" ) & """"
+
+	/// Compared with the same days of the previous year
+	measure 'Net revenue change' = VAR LastDay = CALCULATE ( MAX ( Sales[Date] ), REMOVEFILTERS () ) VAR SameDays = FILTER ( VALUES ( Calendar[Date] ), Calendar[Date] <= LastDay ) VAR Previous = CALCULATE ( [Net revenue], SAMEPERIODLASTYEAR ( SameDays ) ) VAR Change = DIVIDE ( [Net revenue] - Previous, Previous ) RETURN IF ( ISBLANK ( Change ), "no previous year", FORMAT ( Change, "▲ 0.0%;▼ 0.0%;0.0%", "en-US" ) & " vs same period last year" )
+		lineageTag: 986d2929-9f8d-4606-a9d9-af9b3c81a4a2
+
+	/// Compared with the same days of the previous year
+	measure 'Orders change' = VAR LastDay = CALCULATE ( MAX ( Sales[Date] ), REMOVEFILTERS () ) VAR SameDays = FILTER ( VALUES ( Calendar[Date] ), Calendar[Date] <= LastDay ) VAR Previous = CALCULATE ( [Orders], SAMEPERIODLASTYEAR ( SameDays ) ) VAR Change = DIVIDE ( [Orders] - Previous, Previous ) RETURN IF ( ISBLANK ( Change ), "no previous year", FORMAT ( Change, "▲ 0.0%;▼ 0.0%;0.0%", "en-US" ) & " vs same period last year" )
+		lineageTag: e8324d99-99f6-409e-98d5-65c9cbe54e3e
+
+	/// Compared with the same days of the previous year
+	measure 'Average order value change' = VAR LastDay = CALCULATE ( MAX ( Sales[Date] ), REMOVEFILTERS () ) VAR SameDays = FILTER ( VALUES ( Calendar[Date] ), Calendar[Date] <= LastDay ) VAR Previous = CALCULATE ( [Average order value], SAMEPERIODLASTYEAR ( SameDays ) ) VAR Change = DIVIDE ( [Average order value] - Previous, Previous ) RETURN IF ( ISBLANK ( Change ), "no previous year", FORMAT ( Change, "▲ 0.0%;▼ 0.0%;0.0%", "en-US" ) & " vs same period last year" )
+		lineageTag: f7733c8d-0fb4-48fe-a28b-2255287e9b94
+
+	/// Compared with the same days of the previous year
+	measure 'Active customers change' = VAR LastDay = CALCULATE ( MAX ( Sales[Date] ), REMOVEFILTERS () ) VAR SameDays = FILTER ( VALUES ( Calendar[Date] ), Calendar[Date] <= LastDay ) VAR Previous = CALCULATE ( [Active customers], SAMEPERIODLASTYEAR ( SameDays ) ) VAR Change = DIVIDE ( [Active customers] - Previous, Previous ) RETURN IF ( ISBLANK ( Change ), "no previous year", FORMAT ( Change, "▲ 0.0%;▼ 0.0%;0.0%", "en-US" ) & " vs same period last year" )
+		lineageTag: bdb38fde-1d14-4dad-966c-802e4a92400d
+
+	/// Change in percentage points
+	measure 'Return rate change' = VAR LastDay = CALCULATE ( MAX ( Sales[Date] ), REMOVEFILTERS () ) VAR SameDays = FILTER ( VALUES ( Calendar[Date] ), Calendar[Date] <= LastDay ) VAR Previous = CALCULATE ( [Return rate], SAMEPERIODLASTYEAR ( SameDays ) ) RETURN IF ( ISBLANK ( Previous ), "no previous year", FORMAT ( 100 * ( [Return rate] - Previous ), "▲ 0.0;▼ 0.0;0.0", "en-US" ) & " points vs same period last year" )
+		lineageTag: f2009a3e-9aa3-424c-a1d8-e46c3b9cb3cf
+
+	/// Net revenue in thousands, for the monthly chart
+	measure 'Revenue, selected year' = [Net revenue] / 1000
+		formatString: £0"K"
+		lineageTag: f13bac68-9a28-473a-8ecb-d4a5266fbf86
+
+	/// Net revenue of the same days of the previous year, in thousands, for the monthly chart
+	measure 'Revenue, previous year' = [Net revenue last year] / 1000
+		formatString: £0"K"
+		lineageTag: 5eed6aee-b441-4219-be31-2a73804ff0de
+
+	/// Customers in the segment, over the whole period
+	measure Customers = COUNTROWS ( Customers )
+		lineageTag: afe956a3-37f4-4ee8-b998-f747b0d0fcd0
+
+		formatStringDefinition = """" & FORMAT ( SELECTEDMEASURE (), "#,0", "en-US" ) & """"
+
+	/// Customers whose first recorded purchase is in the period
+	measure 'New customers' = CALCULATE ( COUNTROWS ( Customers ), TREATAS ( VALUES ( Calendar[Date] ), Customers[First purchase] ) )
+		lineageTag: 9833d7eb-d05b-4338-afe9-1c9071feb876
+
+		formatStringDefinition = """" & FORMAT ( SELECTEDMEASURE (), "#,0", "en-US" ) & """"
+
+	/// Active customers who had bought before
+	measure 'Returning customers' = [Active customers] - [New customers]
+		lineageTag: bebad2d0-bc32-49e4-a43f-7000cc19291d
+
+		formatStringDefinition = """" & FORMAT ( SELECTEDMEASURE (), "#,0", "en-US" ) & """"
+
+	/// New customers, for the monthly chart
+	measure 'New in the month' = [New customers]
+		formatString: 0
+		lineageTag: d984de93-b30f-448d-988b-7954de513fe7
+
+	/// Returning customers, for the monthly chart
+	measure 'Returning in the month' = [Returning customers]
+		formatString: 0
+		lineageTag: a96c3787-e4f1-4007-87d7-f0a9e81ea64c
+
+	/// Net revenue per customer of the segment
+	measure 'Average revenue of the segment' = DIVIDE ( [Net revenue], [Customers] )
+		lineageTag: 5f1c67e6-96bc-43b3-bd78-ae63567bfded
+
+		formatStringDefinition = """" & FORMAT ( SELECTEDMEASURE (), "£#,0", "en-US" ) & """"
+
+	/// Customers with more than one order
+	measure 'Repeat customers share' = DIVIDE ( CALCULATE ( COUNTROWS ( Customers ), Customers[Orders] > 1 ), COUNTROWS ( Customers ) )
+		lineageTag: b9156a8b-0be8-49f7-b535-65974bc29ff5
+
+		formatStringDefinition = """" & FORMAT ( SELECTEDMEASURE (), "0%", "en-US" ) & """"
+
+	column Value
+		dataType: int64
+		isHidden
+		lineageTag: d6bc7157-a4e0-4913-a539-1a481cee11db
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value]
+
+	partition 'Key measures' = calculated
+		mode: import
+		source = { BLANK () }
+

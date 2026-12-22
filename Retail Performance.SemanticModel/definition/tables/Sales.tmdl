@@ -1,0 +1,71 @@
+table Sales
+	lineageTag: 85cde1d7-e04d-46de-8193-2ed56e19dec3
+
+	column Invoice
+		dataType: string
+		lineageTag: 675e3d02-38d4-4419-a337-b267e7ceb70f
+		summarizeBy: none
+		sourceColumn: Invoice
+
+	column Date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 55b61a36-9a09-4dbd-960b-1e999727bf67
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Customer ID'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9e3e97f0-1374-4582-97a4-6f45df4352e3
+		summarizeBy: none
+		sourceColumn: Customer ID
+
+	column 'Product code'
+		dataType: string
+		isHidden
+		lineageTag: 40970131-5666-45d9-be81-7024c1434f47
+		summarizeBy: none
+		sourceColumn: Product code
+
+	column Country
+		dataType: string
+		lineageTag: 9cb4d302-4f67-4884-adb7-7eb446774266
+		summarizeBy: none
+		sourceColumn: Country
+
+	column Kind
+		dataType: string
+		lineageTag: 005659ae-a871-41c1-8a84-27162fe66bb0
+		summarizeBy: none
+		sourceColumn: Kind
+
+	column Quantity
+		dataType: int64
+		formatString: #,0
+		lineageTag: aa0e9ccc-f372-4120-977f-26e4bd48cb77
+		summarizeBy: none
+		sourceColumn: Quantity
+
+	column Amount
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 6501340c-0236-4752-9792-63e214a57d24
+		summarizeBy: none
+		sourceColumn: Amount
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\sales.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"invoice_date", type date}, {"customer_id", Int64.Type}, {"quantity", Int64.Type}, {"amount", type number}}),
+				    Renamed = Table.RenameColumns(Typed, {{"invoice", "Invoice"}, {"invoice_date", "Date"}, {"customer_id", "Customer ID"}, {"product_code", "Product code"}, {"country", "Country"}, {"kind", "Kind"}, {"quantity", "Quantity"}, {"amount", "Amount"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table
+

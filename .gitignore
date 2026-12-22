@@ -1,0 +1,9 @@
+data/raw/
+data/model/
+_trabalho/
+.venv/
+__pycache__/
+.pytest_cache/
+# local cache of Power BI Desktop
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

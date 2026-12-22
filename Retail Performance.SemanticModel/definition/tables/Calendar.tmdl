@@ -1,0 +1,36 @@
+table Calendar
+	lineageTag: 7e63c9cf-44c6-4c39-b4e5-89f6b25aeb1c
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd mmm yyyy
+		lineageTag: 213b203a-9c38-435a-a8c9-d6c78663f00f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+	column Year = YEAR ( Calendar[Date] )
+		dataType: int64
+		formatString: 0
+		lineageTag: a93cb96f-20dc-4efc-bdde-afe63473f1b2
+		summarizeBy: none
+
+	column 'Month number' = MONTH ( Calendar[Date] )
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 69ebe214-01c9-458f-aac7-fd862b156eec
+		summarizeBy: none
+
+	column Month = FORMAT ( Calendar[Date], "MMM", "en-US" )
+		dataType: string
+		lineageTag: 723d374e-8b3c-4df2-a95c-1174114b6804
+		summarizeBy: none
+		sortByColumn: 'Month number'
+
+	partition Calendar = calculated
+		mode: import
+		source = CALENDAR ( DATE ( 2009, 1, 1 ), DATE ( 2011, 12, 31 ) )
+

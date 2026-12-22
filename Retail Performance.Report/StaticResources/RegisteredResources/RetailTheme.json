@@ -1,0 +1,29 @@
+{
+  "name": "RetailTheme",
+  "dataColors": [
+    "#2F6DB5",
+    "#A9B0B8",
+    "#1B7F79",
+    "#C77B2B"
+  ],
+  "foreground": "#1B1C1E",
+  "background": "#FFFFFF",
+  "tableAccent": "#2F6DB5",
+  "textClasses": {
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 11,
+      "color": "#5F6368"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 28,
+      "color": "#1B1C1E"
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 13,
+      "color": "#1B1C1E"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+relationship sales-calendar
+	fromColumn: Sales.Date
+	toColumn: Calendar.Date
+
+relationship sales-products
+	fromColumn: Sales.'Product code'
+	toColumn: Products.'Product code'
+
+relationship sales-customers
+	fromColumn: Sales.'Customer ID'
+	toColumn: Customers.'Customer ID'
+

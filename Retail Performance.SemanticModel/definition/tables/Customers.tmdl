@@ -1,0 +1,54 @@
+table Customers
+	lineageTag: b6903c71-4cc8-4dd6-9bba-f453e3907b8e
+
+	column 'Customer ID'
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 64faae7b-b81a-41de-abbd-3ca545cc7747
+		summarizeBy: none
+		sourceColumn: Customer ID
+
+	column 'First purchase'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: b535d336-ac73-42da-b686-6482e60571fc
+		summarizeBy: none
+		sourceColumn: First purchase
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Last purchase'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: f6b5f68b-f7ed-42ea-bc80-5049c690385a
+		summarizeBy: none
+		sourceColumn: Last purchase
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Orders
+		dataType: int64
+		formatString: #,0
+		lineageTag: b29076d3-e368-44af-a14d-56d7e207695c
+		summarizeBy: none
+		sourceColumn: Orders
+
+	column Segment
+		dataType: string
+		lineageTag: 5c7dd91e-049f-4d63-b290-68c8cd1d8171
+		summarizeBy: none
+		sourceColumn: Segment
+
+	partition Customers = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\customers.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"customer_id", Int64.Type}, {"first_purchase", type date}, {"last_purchase", type date}, {"orders", Int64.Type}}),
+				    Renamed = Table.RenameColumns(Typed, {{"customer_id", "Customer ID"}, {"first_purchase", "First purchase"}, {"last_purchase", "Last purchase"}, {"orders", "Orders"}, {"segment", "Segment"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table
+

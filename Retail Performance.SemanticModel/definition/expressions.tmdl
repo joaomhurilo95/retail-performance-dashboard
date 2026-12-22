@@ -1,0 +1,5 @@
+expression DataFolder = "C:\Users\joaom\Desktop\repos-github\retail-performance-dashboard\data\model" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: f4b9035c-8b65-482a-a3b2-faf663b4a2cc
+
+	annotation PBI_ResultType = Text
+

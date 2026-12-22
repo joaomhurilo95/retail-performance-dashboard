@@ -1,0 +1,28 @@
+table Products
+	lineageTag: 2c60c5ac-fafc-4382-90ab-22f35eed0c6d
+
+	column 'Product code'
+		dataType: string
+		isKey
+		lineageTag: e7e2814f-644e-4873-aa35-7055f65f7f31
+		summarizeBy: none
+		sourceColumn: Product code
+
+	column Product
+		dataType: string
+		lineageTag: c516e701-b66c-44e1-8a16-5feb3c7f1519
+		summarizeBy: none
+		sourceColumn: Product
+
+	partition Products = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\products.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"product_code", type text}}),
+				    Renamed = Table.RenameColumns(Typed, {{"product_code", "Product code"}, {"product_name", "Product"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table
+

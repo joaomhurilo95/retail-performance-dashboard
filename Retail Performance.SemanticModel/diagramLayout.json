@@ -1,0 +1,87 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 854.843285199514,
+            "y": 108.01195970507081
+          },
+          "nodeIndex": "Key measures",
+          "nodeLineageTag": "401d68da-f418-4189-b46b-e1952c4dbfa9",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 493.5739368403012,
+            "y": 290.02391941014156
+          },
+          "nodeIndex": "Calendar",
+          "nodeLineageTag": "7e63c9cf-44c6-4c39-b4e5-89f6b25aeb1c",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 255.43525013803884
+          },
+          "nodeIndex": "Customers",
+          "nodeLineageTag": "b6903c71-4cc8-4dd6-9bba-f453e3907b8e",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 620.843285199514,
+            "y": -50
+          },
+          "nodeIndex": "Products",
+          "nodeLineageTag": "2c60c5ac-fafc-4382-90ab-22f35eed0c6d",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 335.2759736546119,
+            "y": -34.901297645729073
+          },
+          "nodeIndex": "Sales",
+          "nodeLineageTag": "85cde1d7-e04d-46de-8193-2ed56e19dec3",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Todas as tabelas",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas as tabelas",
+  "defaultDiagram": "Todas as tabelas"
+}

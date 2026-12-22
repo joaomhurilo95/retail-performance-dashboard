@@ -1,0 +1,8 @@
+step,rows,amount
+Rows in the original file,1067371,
+Same period present in both sheets,-22523,377488.45
+Repeated rows,-11812,54228.42
+"Not a product (postage, fees, tests, adjustments)",-5980,-70732.48
+No price (stock corrections),-5928,0.0
+Negative quantity without a credit note,0,0.0
+Rows in the dashboard,1021128,18926266.18
