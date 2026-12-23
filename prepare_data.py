@@ -134,7 +134,7 @@ def main() -> None:
     # Copies that open in Excel. The one million rows of sales stay only in data/model.
     RESULTS_FOLDER.mkdir(exist_ok=True)
     for name, table in {"products": products, "customers": customers, "monthly_sales": summarize_months(transactions), "data-quality": quality_report}.items():
-        table.to_csv(RESULTS_FOLDER / f"{name}.csv", index=False)
+        table.to_csv(RESULTS_FOLDER / f"{name}.csv", index=False, lineterminator="\n")
     print(quality_report.to_string(index=False))
 
 
