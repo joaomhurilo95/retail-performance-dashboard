@@ -9,6 +9,8 @@ customers are we losing?
 
 ▶ **[Watch the video overview](docs/media/overview-video.mp4)** (1 min 13 s, narrated)
 
+🧪 **[How to test it, in one image](docs/media/how-to-test.png)**
+
 > Personal portfolio project with real, public data:
 > [Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii), by Daqing Chen, UCI Machine Learning
 > Repository, licensed under CC BY 4.0. Product names were tidied and invalid rows were removed.
@@ -46,7 +48,7 @@ Results of 2011, up to 9 December, compared with the same days of 2010:
 
 - **Fair comparison.** The data ends on 9 December 2011. The report compares it with 2010 up to the same day; a plain
   year-over-year formula would show a drop of 1.3% instead of a growth of 2.7%.
-- **Nothing disappears silently.** [data-quality.csv](docs/data-quality.csv) shows how many rows were removed and why:
+- **Nothing disappears silently.** [data-quality.csv](results/data-quality.csv) shows how many rows were removed and why:
 
 | Step | Rows |
 |---|---:|
@@ -68,8 +70,8 @@ prepare_data.py                     downloads, cleans and checks the data
 Retail Performance.pbip             open this file in Power BI Desktop
 Retail Performance.SemanticModel/   tables, relationships and DAX measures, as text
 Retail Performance.Report/          pages and visuals, as text
-docs/data-quality.csv               what was removed and why
-tests/                              14 tests of the cleaning rules and segments
+results/                            the finished report, its tables, and what was removed and why
+tests/                              15 tests of the cleaning rules and segments
 ```
 
 The model is a star: one `Sales` table connected to `Calendar`, `Products` and `Customers`. The report is saved as a
@@ -77,13 +79,17 @@ Power BI project, so every change to a measure or to a page can be reviewed in G
 
 ## Try it
 
-You need Python 3.11 or newer and [Power BI Desktop](https://www.microsoft.com/power-platform/products/power-bi/desktop) (free, Windows).
+**The quick way:** open [results/Retail Performance.pbix](results/) in
+[Power BI Desktop](https://www.microsoft.com/power-platform/products/power-bi/desktop) (free, Windows). The data is
+already inside. Without Power BI, see the PDF in the same folder.
+
+**To build everything again,** you need Python 3.11 or newer and Power BI Desktop.
 
 ```bash
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-python prepare_data.py              # downloads 45 MB on the first run
+python prepare_data.py              # downloads 45 MB on the first run, writes data/model and results
 ```
 
 1. Open `Retail Performance.pbip`.

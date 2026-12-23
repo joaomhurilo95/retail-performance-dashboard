@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from prepare_data import build_customers, build_products, classify_customer, clean_transactions
+from prepare_data import build_customers, build_products, classify_customer, clean_transactions, summarize_months
 
 
 def row(sheet="Year 2010-2011", invoice="1", code="10001", quantity=2, price=5.0, time="2011-01-10 10:00", customer=1.0, description="50'S RED  MUG , SMALL"):
@@ -45,3 +45,10 @@ def test_customer_segments(days, orders, segment):
 def test_sales_without_customer_do_not_create_a_customer():
     sales, _ = clean(row(), row(invoice="2", customer=None))
     assert build_customers(sales)["customer_id"].tolist() == [1]
+
+
+def test_monthly_summary():
+    sales, _ = clean(row(), row(invoice="2", customer=2.0, time="2011-02-03 10:00"), row(invoice="C3", quantity=-1, time="2011-02-04 10:00"))
+    months = summarize_months(sales).set_index("month")
+    assert months.loc["2011-01", ["gross_sales", "returned_value", "net_revenue", "orders", "active_customers"]].tolist() == [10, 0, 10, 1, 1]
+    assert months.loc["2011-02", ["gross_sales", "returned_value", "net_revenue", "orders", "active_customers"]].tolist() == [10, 5, 5, 1, 1]

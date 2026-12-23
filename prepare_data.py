@@ -3,8 +3,8 @@
     python prepare_data.py            downloads the data on the first run
 
 Reads the original spreadsheet, removes what is not a real sale or return, and writes one fact table
-(sales) and two dimensions (products, customers) to data/model. A quality report lists every group of
-removed rows, so the numbers can be traced back to the original file.
+(sales) and two dimensions (products, customers) to data/model. Copies that open in Excel go to results/,
+with a quality report that lists every group of removed rows.
 """
 import string
 import urllib.request
@@ -15,6 +15,7 @@ import pandas as pd
 
 PROJECT_FOLDER = Path(__file__).resolve().parent
 RAW_FOLDER, MODEL_FOLDER = PROJECT_FOLDER / "data" / "raw", PROJECT_FOLDER / "data" / "model"
+RESULTS_FOLDER = PROJECT_FOLDER / "results"
 DATASET_ADDRESS = "https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip"
 SPREADSHEET = RAW_FOLDER / "online_retail_II.xlsx"
 COLUMN_NAMES = {
@@ -108,14 +109,32 @@ def build_customers(transactions: pd.DataFrame) -> pd.DataFrame:
     return customers
 
 
+def summarize_months(transactions: pd.DataFrame) -> pd.DataFrame:
+    """The numbers behind the charts, by month."""
+    is_sale = transactions["kind"] == "Sale"
+    sales = transactions[is_sale]
+    months = pd.DataFrame({
+        "gross_sales": sales.groupby(sales["invoice_date"].dt.strftime("%Y-%m"))["amount"].sum(),
+        "returned_value": -transactions[~is_sale].groupby(transactions["invoice_date"].dt.strftime("%Y-%m"))["amount"].sum(),
+        "orders": sales.groupby(sales["invoice_date"].dt.strftime("%Y-%m"))["invoice"].nunique(),
+        "active_customers": sales.groupby(sales["invoice_date"].dt.strftime("%Y-%m"))["customer_id"].nunique(),
+    }).fillna({"returned_value": 0})
+    months.insert(2, "net_revenue", months["gross_sales"] - months["returned_value"])
+    return months.round(2).rename_axis("month").reset_index()
+
+
 def main() -> None:
     transactions, quality_report = clean_transactions(read_transactions())
     MODEL_FOLDER.mkdir(parents=True, exist_ok=True)
     fact_columns = ["invoice", "invoice_date", "customer_id", "product_code", "country", "kind", "quantity", "amount"]
     transactions[fact_columns].to_parquet(MODEL_FOLDER / "sales.parquet", index=False)
-    build_products(transactions).to_parquet(MODEL_FOLDER / "products.parquet", index=False)
-    build_customers(transactions).to_parquet(MODEL_FOLDER / "customers.parquet", index=False)
-    quality_report.to_csv(PROJECT_FOLDER / "docs" / "data-quality.csv", index=False)
+    products, customers = build_products(transactions), build_customers(transactions)
+    products.to_parquet(MODEL_FOLDER / "products.parquet", index=False)
+    customers.to_parquet(MODEL_FOLDER / "customers.parquet", index=False)
+    # Copies that open in Excel. The one million rows of sales stay only in data/model.
+    RESULTS_FOLDER.mkdir(exist_ok=True)
+    for name, table in {"products": products, "customers": customers, "monthly_sales": summarize_months(transactions), "data-quality": quality_report}.items():
+        table.to_csv(RESULTS_FOLDER / f"{name}.csv", index=False)
     print(quality_report.to_string(index=False))
 
 
