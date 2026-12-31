@@ -1,9 +1,9 @@
 """Prepares the retail transactions for the Power BI model.
 
-    python prepare_data.py            downloads the data on the first run
+    python app/prepare_data.py        downloads the data on the first run
 
 Reads the original spreadsheet, removes what is not a real sale or return, and writes one fact table
-(sales) and two dimensions (products, customers) to data/model. Copies that open in Excel go to results/,
+(sales) and two dimensions (products, customers) to output_data/model. Copies that open in Excel go to output_data/,
 with a quality report that lists every group of removed rows.
 """
 import string
@@ -13,9 +13,9 @@ from pathlib import Path
 
 import pandas as pd
 
-PROJECT_FOLDER = Path(__file__).resolve().parent
-RAW_FOLDER, MODEL_FOLDER = PROJECT_FOLDER / "data" / "raw", PROJECT_FOLDER / "data" / "model"
-RESULTS_FOLDER = PROJECT_FOLDER / "results"
+PROJECT_FOLDER = Path(__file__).resolve().parents[1]
+RAW_FOLDER, MODEL_FOLDER = PROJECT_FOLDER / "input_data" / "raw", PROJECT_FOLDER / "output_data" / "model"
+RESULTS_FOLDER = PROJECT_FOLDER / "output_data"
 DATASET_ADDRESS = "https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip"
 SPREADSHEET = RAW_FOLDER / "online_retail_II.xlsx"
 COLUMN_NAMES = {
@@ -131,7 +131,7 @@ def main() -> None:
     products, customers = build_products(transactions), build_customers(transactions)
     products.to_parquet(MODEL_FOLDER / "products.parquet", index=False)
     customers.to_parquet(MODEL_FOLDER / "customers.parquet", index=False)
-    # Copies that open in Excel. The one million rows of sales stay only in data/model.
+    # Copies that open in Excel. The one million rows of sales stay only in output_data/model.
     RESULTS_FOLDER.mkdir(exist_ok=True)
     for name, table in {"products": products, "customers": customers, "monthly_sales": summarize_months(transactions), "data-quality": quality_report}.items():
         table.to_csv(RESULTS_FOLDER / f"{name}.csv", index=False, lineterminator="\n")
